@@ -28,6 +28,23 @@
 
 ### Решение
 
+```sql
+SELECT 
+    s.first_name name,
+    s.last_name s_name,
+    c.city city,
+    COUNT(DISTINCT cust.customer_id) customer_count
+FROM store st
+    INNER JOIN staff s ON st.store_id = s.store_id
+    INNER JOIN address a ON st.address_id = a.address_id
+    INNER JOIN city c ON a.city_id = c.city_id
+    INNER JOIN customer cust ON st.store_id = cust.store_id
+GROUP BY st.store_id, s.first_name, s.last_name, c.city
+HAVING COUNT(DISTINCT cust.customer_id) > 300;
+```
+
+![](img/img-01-01.png)
+
 ---
 
 ### Задание 2
@@ -36,6 +53,14 @@
 
 ### Решение
 
+```sql
+SELECT COUNT(*) above_avg
+FROM film
+WHERE length > (SELECT AVG(length) FROM film);
+```
+
+![](img/img-02-01.png)
+
 ---
 
 ### Задание 3
@@ -43,6 +68,19 @@
 Получите информацию, за какой месяц была получена наибольшая сумма платежей, и добавьте информацию по количеству аренд за этот месяц.
 
 ### Решение
+
+```sql
+SELECT 
+    DATE_FORMAT(p.payment_date, '%Y-%m') AS month,
+    SUM(p.amount) AS payment,
+    COUNT(DISTINCT p.rental_id) AS rental_count
+FROM payment p
+GROUP BY DATE_FORMAT(p.payment_date, '%Y-%m')
+ORDER BY payment DESC
+LIMIT 1;
+```
+
+![](img/img-03-01.png)
 
 ---
 
@@ -55,6 +93,20 @@
 
 ### Решение
 
+```sql
+SELECT 
+    s.staff_id,
+    CONCAT(s.first_name, ' ', s.last_name) AS seller,
+    COUNT(p.payment_id) AS sales_count,
+    IF(COUNT(p.payment_id) > 8000, 'Да', 'Нет') AS Премия
+FROM staff s
+    LEFT JOIN payment p ON s.staff_id = p.staff_id
+GROUP BY s.staff_id, s.first_name, s.last_name
+ORDER BY sales_count DESC;
+```
+
+![](img/img-04-01.png)
+
 ---
 
 ### Задание 5*
@@ -62,5 +114,20 @@
 Найдите фильмы, которые ни разу не брали в аренду.
 
 ### Решение
+
+```sql
+SELECT f.film_id, f.title
+FROM film f
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM inventory i
+    JOIN rental r ON i.inventory_id = r.inventory_id
+    WHERE i.film_id = f.film_id
+);
+```
+
+![](img/img-05-01.png)
+
+![](img/img-05-02.png)
 
 ---
